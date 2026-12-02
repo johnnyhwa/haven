@@ -26,3 +26,5 @@ macOS 在本机执行 `npm run tauri build -- --bundles dmg`；Windows 在 x64 �
 ## GitHub Release
 
 推送与 Tauri、npm 版本号对应的 `v*` 标签后，GitHub Actions 分别构建 macOS Universal `.dmg`、Windows x64 `.exe` 和 Linux x64 `.AppImage` / `.deb`。三个任务都成功后才创建 Release，并附上安装包的 `SHA256SUMS.txt`。macOS 与 Windows 的试用包没有发布级签名；Linux 的托盘与窗口位置取决于桌面环境。
+
+如果发布之前仅修复了流水线，可在 Actions 的 Release 工作流上从默认分支手动运行，输入原标签；构建仍使用该标签的源码，不需要改写标签。

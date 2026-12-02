@@ -4,13 +4,22 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -41,7 +50,6 @@ jobs:
       TARGET: ${{ matrix.target }}
       RUST_TARGETS: ${{ matrix.rust-targets }}
       BUNDLES: ${{ matrix.bundles }}
-      RELEASE_TAG: ${{ github.ref_name }}
       APPIMAGE_EXTRACT_AND_RUN: '1'
       CARGO_INCREMENTAL: '0'
     defaults:
@@ -51,6 +59,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -115,7 +124,11 @@ jobs:
               hdiutil attach -nobrowse -readonly -mountpoint "$volume" "release-assets/$asset"
               trap 'hdiutil detach "$volume" >/dev/null || true' EXIT
               executable="$volume/归处.app/Contents/MacOS/desktop-checkin"
-              lipo -verify_arch arm64 x86_64 "$executable"
+              architectures=" $(lipo -archs "$executable") "
+              if [[ "$architectures" != *" arm64 "* || "$architectures" != *" x86_64 "* ]]; then
+                printf 'Expected arm64 and x86_64; found:%s\n' "$architectures" >&2
+                exit 1
+              fi
               ;;
             windows)
               stage nsis exe "guichu-$RELEASE_TAG-windows-x64-setup.exe"
@@ -142,7 +155,6 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ github.ref_name }}
     defaults:
       run:
         shell: bash
