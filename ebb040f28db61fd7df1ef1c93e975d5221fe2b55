@@ -1,0 +1,37 @@
+README.md
+  85e0b1a3d0d98237 20,22,42
+docs/macos-signing.md
+  85e0b1a3d0d98237 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "ebb040f28db61fd7df1ef1c93e975d5221fe2b55",
+  "prompts": {
+    "85e0b1a3d0d98237": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2349d-0bbd-72c2-a1e0-7005f209e68b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 4,
+      "total_deletions": 9,
+      "accepted_lines": 4,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "README.md": {
+          "additions": 3,
+          "deletions": 8,
+          "accepted_lines": 3
+        },
+        "docs/macos-signing.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        }
+      }
+    }
+  }
+}
