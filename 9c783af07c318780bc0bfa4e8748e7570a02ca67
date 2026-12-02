@@ -1,0 +1,36 @@
+.github/workflows/release.yml
+  85e0b1a3d0d98237 7-12,18,21-23,62,127-131
+README.md
+  85e0b1a3d0d98237 29-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "9c783af07c318780bc0bfa4e8748e7570a02ca67",
+  "prompts": {
+    "85e0b1a3d0d98237": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2349d-0bbd-72c2-a1e0-7005f209e68b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 19,
+      "total_deletions": 5,
+      "accepted_lines": 18,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "README.md": {
+          "additions": 2,
+          "accepted_lines": 2
+        },
+        ".github/workflows/release.yml": {
+          "additions": 17,
+          "deletions": 5,
+          "accepted_lines": 16
+        }
+      }
+    }
+  }
+}
