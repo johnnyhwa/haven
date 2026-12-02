@@ -1,0 +1,56 @@
+docs/macos-signing.md
+  85e0b1a3d0d98237 1-36
+README.md
+  85e0b1a3d0d98237 3,5,7,9,11-53,70,72
+.github/workflows/release.yml
+  85e0b1a3d0d98237 28,97-105,107-117,119-125,128-148,150-153,173,177-186,243,245,247-249,251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "ec23439666c48e3643591ab2511cd8b08b28d98b",
+  "prompts": {
+    "85e0b1a3d0d98237": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2349d-0bbd-72c2-a1e0-7005f209e68b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 493,
+      "total_deletions": 29,
+      "accepted_lines": 482,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "docs/images/week.png": {
+          "additions": 76,
+          "accepted_lines": 76
+        },
+        "docs/images/edit.png": {
+          "additions": 196,
+          "accepted_lines": 196
+        },
+        ".github/workflows/release.yml": {
+          "additions": 76,
+          "deletions": 15,
+          "accepted_lines": 73
+        },
+        "docs/images/desktop.png": {
+          "additions": 51,
+          "accepted_lines": 51
+        },
+        "docs/macos-signing.md": {
+          "additions": 39,
+          "deletions": 3,
+          "accepted_lines": 36
+        },
+        "README.md": {
+          "additions": 55,
+          "deletions": 11,
+          "accepted_lines": 50
+        }
+      }
+    }
+  }
+}
