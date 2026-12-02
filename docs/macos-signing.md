@@ -1,6 +1,6 @@
 # macOS 发布签名与公证
 
-GitHub 的 `v0.1.2` Universal 包使用临时签名（ad-hoc），也没有 Apple 公证票据。它包含两种处理器架构，但 Universal 与 Gatekeeper 的放行条件无关。通过浏览器下载的文件通常带隔离标记，首次运行时会被 Gatekeeper 评估；本机生成的试用包通常没有这项标记，能直接打开不代表已经签名、公证。
+GitHub 的 `v0.1.2` 最初提供 Universal 包，现在改为 Apple Silicon 试用包。两个包都没有 Apple 公证票据；能否通过 Gatekeeper 与包是否支持双架构无关。通过浏览器下载的文件通常带隔离标记，首次运行时会被 Gatekeeper 评估；本机生成的试用包通常没有这项标记，能直接打开不代表已经签名、公证。
 
 ## 准备发布凭据
 
