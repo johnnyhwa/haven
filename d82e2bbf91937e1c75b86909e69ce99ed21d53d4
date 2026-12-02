@@ -1,0 +1,215 @@
+chrome-extension/content.ts
+  594555ad113254f0 1-100
+chrome-extension/oa-frame-smoke.mjs
+  594555ad113254f0 1-128
+chrome-extension/observer.ts
+  594555ad113254f0 1-70
+chrome-extension/page.ts
+  594555ad113254f0 1-65
+chrome-extension/panel.ts
+  594555ad113254f0 1-19,21-42,44-83,85-143
+chrome-extension/manifest.json
+  594555ad113254f0 1-4,6-25
+chrome-extension/.gitignore
+  594555ad113254f0 1-2
+chrome-extension/README.md
+  594555ad113254f0 1-2,4-7,10,12-20,24-28,30-31
+chrome-extension/panel.css
+  594555ad113254f0 1-124
+chrome-extension/profile.test.ts
+  594555ad113254f0 1-30
+chrome-extension/profile.ts
+  594555ad113254f0 1-69
+chrome-extension/stats.ts
+  594555ad113254f0 1-88
+chrome-extension/panel.test.ts
+  594555ad113254f0 1-9,11-35
+chrome-extension/worker.ts
+  594555ad113254f0 1-6
+chrome-extension/package.mjs
+  594555ad113254f0 1-67
+chrome-extension/build.mjs
+  594555ad113254f0 1-32
+src-tauri/tauri.conf.json
+  85e0b1a3d0d98237 4,22-23
+chrome-extension/stats.test.ts
+  594555ad113254f0 1-49
+src-tauri/tests/window.rs
+  85e0b1a3d0d98237 1-15
+chrome-extension/browser.ts
+  594555ad113254f0 1-73
+chrome-extension/options.html
+  594555ad113254f0 1-4,6-24,26-27,30-31,33-42
+package.json
+  85e0b1a3d0d98237 4
+chrome-extension/options.ts
+  594555ad113254f0 1-64,66-82
+chrome-extension/observer.test.ts
+  594555ad113254f0 1-90
+src-tauri/Cargo.toml
+  85e0b1a3d0d98237 3
+chrome-extension/tsconfig.json
+  594555ad113254f0 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "d82e2bbf91937e1c75b86909e69ce99ed21d53d4",
+  "prompts": {
+    "594555ad113254f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23591-dc8f-70d2-9178-06e990efa2e3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 1588,
+      "total_deletions": 227,
+      "accepted_lines": 1341,
+      "overriden_lines": 19,
+      "per_file_stats": {
+        "chrome-extension/profile.ts": {
+          "additions": 70,
+          "deletions": 1,
+          "accepted_lines": 69
+        },
+        "chrome-extension/stats.test.ts": {
+          "additions": 49,
+          "accepted_lines": 49
+        },
+        "chrome-extension/README.md": {
+          "additions": 41,
+          "deletions": 10,
+          "accepted_lines": 23,
+          "overriden_lines": 8
+        },
+        "chrome-extension/worker.ts": {
+          "additions": 6,
+          "accepted_lines": 6
+        },
+        "chrome-extension/page.ts": {
+          "additions": 99,
+          "deletions": 34,
+          "accepted_lines": 65
+        },
+        "chrome-extension/options.html": {
+          "additions": 42,
+          "accepted_lines": 37,
+          "overriden_lines": 5
+        },
+        "chrome-extension/manifest.json": {
+          "additions": 56,
+          "deletions": 31,
+          "accepted_lines": 24,
+          "overriden_lines": 1
+        },
+        "chrome-extension/observer.test.ts": {
+          "additions": 105,
+          "deletions": 15,
+          "accepted_lines": 90
+        },
+        "chrome-extension/profile.test.ts": {
+          "additions": 30,
+          "accepted_lines": 30
+        },
+        "chrome-extension/tsconfig.json": {
+          "additions": 9,
+          "accepted_lines": 9
+        },
+        "chrome-extension/observer.ts": {
+          "additions": 113,
+          "deletions": 43,
+          "accepted_lines": 70
+        },
+        "chrome-extension/browser.ts": {
+          "additions": 74,
+          "deletions": 1,
+          "accepted_lines": 73
+        },
+        "chrome-extension/options.ts": {
+          "additions": 87,
+          "deletions": 5,
+          "accepted_lines": 81,
+          "overriden_lines": 1
+        },
+        "chrome-extension/content.ts": {
+          "additions": 133,
+          "deletions": 33,
+          "accepted_lines": 100
+        },
+        "chrome-extension/panel.ts": {
+          "additions": 143,
+          "accepted_lines": 140,
+          "overriden_lines": 3
+        },
+        "chrome-extension/oa-frame-smoke.mjs": {
+          "additions": 180,
+          "deletions": 51,
+          "accepted_lines": 128
+        },
+        "chrome-extension/package.mjs": {
+          "additions": 67,
+          "accepted_lines": 67
+        },
+        "chrome-extension/.gitignore": {
+          "additions": 2,
+          "accepted_lines": 2
+        },
+        "chrome-extension/stats.ts": {
+          "additions": 88,
+          "accepted_lines": 88
+        },
+        "chrome-extension/panel.css": {
+          "additions": 124,
+          "accepted_lines": 124
+        },
+        "chrome-extension/build.mjs": {
+          "additions": 35,
+          "deletions": 3,
+          "accepted_lines": 32
+        },
+        "chrome-extension/panel.test.ts": {
+          "additions": 35,
+          "accepted_lines": 34,
+          "overriden_lines": 1
+        }
+      }
+    },
+    "85e0b1a3d0d98237": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2349d-0bbd-72c2-a1e0-7005f209e68b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 22,
+      "total_deletions": 6,
+      "accepted_lines": 20,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "package.json": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "src-tauri/tauri.conf.json": {
+          "additions": 3,
+          "deletions": 2,
+          "accepted_lines": 3
+        },
+        "src-tauri/tests/window.rs": {
+          "additions": 17,
+          "deletions": 2,
+          "accepted_lines": 15
+        },
+        "src-tauri/Cargo.toml": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        }
+      }
+    }
+  }
+}
