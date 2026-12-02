@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "归处 · 平均工时",
+  "version": "0.2.0",
+  "description": "只读展示已授权下潜页面的周均、月均工时，保留归处的五款像素皮肤。",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "scripting"],
+  "optional_host_permissions": ["https://*/*"],
+  "icons": {
+    "32": "icons/32x32.png",
+    "128": "icons/128x128.png"
+  },
+  "action": {
+    "default_title": "归处 · 平均工时",
+    "default_popup": "options.html",
+    "default_icon": {
+      "32": "icons/32x32.png"
+    }
+  },
+  "options_page": "options.html",
+  "background": { "service_worker": "worker.js" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}

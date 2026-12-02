@@ -1,10 +1,10 @@
-# 像素桌面打卡器 Implementation Plan
+# 像素桌面下潜器 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended, only if the user authorizes delegation) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 交付一个可在 Windows 和 macOS 安装的本地像素打卡小窗，提供五套独立换肤、当天累计、五日周均和手工补改。
+**Goal:** 交付一个可在 Windows 和 macOS 安装的本地像素下潜小窗，提供五套独立换肤、当天累计、五日周均和手工补改。
 
-**Architecture:** Rust 层保存并验证 UTC 打卡区间，按固定记录时区计算无皮肤依赖的统计快照；Tauri IPC 是界面的唯一数据入口。Vite + 原生 TypeScript 维护单一展示状态，五款原创皮肤共享打卡流程和日志组件；桌面层负责窗口、托盘及安装，不参与统计。
+**Architecture:** Rust 层保存并验证 UTC 下潜区间，按固定记录时区计算无皮肤依赖的统计快照；Tauri IPC 是界面的唯一数据入口。Vite + 原生 TypeScript 维护单一展示状态，五款原创皮肤共享下潜流程和日志组件；桌面层负责窗口、托盘及安装，不参与统计。
 
 **Tech Stack:** Tauri 2、Rust stable、`rusqlite`（bundled SQLite）、`chrono` / `chrono-tz` / `iana-time-zone`、Vite + TypeScript、Canvas 2D、Vitest、macOS `.dmg` / Windows NSIS `.exe`。
 
@@ -43,7 +43,7 @@
   npm pkg set 'scripts.test=vitest run'
   ```
 
-- [ ] **接通验证入口。** 将演示页面替换为 `<main id="app" aria-label="像素桌面打卡器"></main>`，从 `src/main.ts` 装载。固定 `tauri.conf.json` 顶层 `identifier` 为 `com.desktopcheckin.pixel`、窗口标签为 `main`；去掉模板默认的外链、示例 `greet` 能力和未使用权限。在 `src-tauri/Cargo.toml` 固定库名 `desktop_checkin_lib`，供集成测试引用。
+- [ ] **接通验证入口。** 将演示页面替换为 `<main id="app" aria-label="像素桌面下潜器"></main>`，从 `src/main.ts` 装载。固定 `tauri.conf.json` 顶层 `identifier` 为 `com.desktopcheckin.pixel`、窗口标签为 `main`；去掉模板默认的外链、示例 `greet` 能力和未使用权限。在 `src-tauri/Cargo.toml` 固定库名 `desktop_checkin_lib`，供集成测试引用。
 - [ ] **验证。** `npm run build` 生成 `dist/`，`cargo check --manifest-path src-tauri/Cargo.toml` 通过，`npm run tauri dev` 能打开原生窗口。分别记录前端构建、Rust 检查与原生启动是否通过。
 
 ## Task 2：做准日期和统计
@@ -153,7 +153,7 @@
 
   另测：同毫秒或时钟回拨导致结束不晚于开始时拒绝写入并保留活动区间；重复 `stop` 不改已保存时间；新补卡拒绝结束早于开始、重叠、未来时间，端点恰好相接允许；修改活动段写入正确结束时间后清除跨日提醒；非法皮肤不写库；用 SQLite `BEFORE UPDATE` + `RAISE(ABORT, 'forced test failure')` 注入写失败，确认实际快照仍活动；补改后当天和周均立即重算。测试把查询过的同一完整记录作为编辑对象，允许原记录与自己重叠。
 - [ ] **跑红。** `cargo test --manifest-path src-tauri/Cargo.toml --test store`。
-- [ ] **实现持久层。** 应用在系统 app data 目录存 `clock.sqlite3`；`PRAGMA user_version` 驱动迁移。在同一写事务内校验、更新并生成快照，只在提交成功后返回快照；忙锁应报错而不是返回假成功。打卡区间与设置表：
+- [ ] **实现持久层。** 应用在系统 app data 目录存 `clock.sqlite3`；`PRAGMA user_version` 驱动迁移。在同一写事务内校验、更新并生成快照，只在提交成功后返回快照；忙锁应报错而不是返回假成功。下潜区间与设置表：
 
   ```sql
   CREATE TABLE punches (
@@ -171,7 +171,7 @@
   ```
 
   对补改的交集校验为 `start_ms < new_end AND (end_ms IS NULL OR end_ms > new_start) AND id <> edited_id`；新建时不排除任何 id。`start` 查到已有活动段时原样返回；没有活动段却遇到时钟回拨并与历史覆盖时拒绝。`stop` 查不到活动段时原样返回，没有隐式补卡；有活动段而 `now_ms <= start_ms` 时返回可读错误。首启持久化可解析的 IANA 记录时区；无法读取时默认 `UTC`，明细展示记录时区，不用机器后续的时区覆盖。与当天、当周范围相交的区间以及未结束区间提供给统计；`day_records` 用同一自然日边界查询完整原区间。
-- [ ] **接入 IPC。** 在 `lib.rs` setup 建立 `Mutex<Store>`、以 `app.path().app_data_dir()` 解析目录，通过以下命令名注册到 `generate_handler!`。打卡命令在锁内取后端时钟，JS 不传开工或收工瞬间。错误输出 `{ code, message }`，不暴露数据库路径或原始异常。
+- [ ] **接入 IPC。** 在 `lib.rs` setup 建立 `Mutex<Store>`、以 `app.path().app_data_dir()` 解析目录，通过以下命令名注册到 `generate_handler!`。下潜命令在锁内取后端时钟，JS 不传开工或收工瞬间。错误输出 `{ code, message }`，不暴露数据库路径或原始异常。
 
   | Command | JSON 参数 | 成功返回 |
   | --- | --- | --- |
@@ -231,7 +231,7 @@
   }
   ```
 
-  五个 id 按规格顺序接主题文案和日志图形。Canvas 使用已有 `144 × 84` 内部像素网格并关掉平滑；主窗用原生 `select` 和 `button`，状态用 `aria-live="polite"`。打卡成功后允许一次 CSS `scene-flash`（180ms），使用 `prefers-reduced-motion: reduce` 关闭；更换皮肤、开合日志不播放此动画。主窗不渲染工时数字。首次读取失败用可重试错误页；打卡写失败保持旧场景、释放按钮并显示错误。
+  五个 id 按规格顺序接主题文案和日志图形。Canvas 使用已有 `144 × 84` 内部像素网格并关掉平滑；主窗用原生 `select` 和 `button`，状态用 `aria-live="polite"`。下潜成功后允许一次 CSS `scene-flash`（180ms），使用 `prefers-reduced-motion: reduce` 关闭；更换皮肤、开合日志不播放此动画。主窗不渲染工时数字。首次读取失败用可重试错误页；下潜写失败保持旧场景、释放按钮并显示错误。
 - [ ] **跑绿。** `npm test -- src/controller.test.ts && npm run build`。在 `npm run tauri dev` 中实点一次开工、等待至少一秒、收工、换肤，确认没有剧情数值写入实际数据库。
 
 ## Task 5：五日测量图、明细和补卡
@@ -259,7 +259,7 @@
   const days = snapshot.week.map((day, index) => ({ ...day, ratio: totals[index] / scaleSeconds }));
   ```
 
-  五列用 `aria-label` 加状态文本区分未打卡、等待日期、进行中和已完成，不只用颜色。为今日（含周末）提供独立明细入口，工作日可从其列查相应日期。跨日未收工提示通往活动区间的补结束编辑。
+  五列用 `aria-label` 加状态文本区分未下潜、等待日期、进行中和已完成，不只用颜色。为今日（含周末）提供独立明细入口，工作日可从其列查相应日期。跨日未收工提示通往活动区间的补结束编辑。
 - [ ] **实现明细和补卡。** 读取 `day_records`，默认选今天；清晰显示记录时区。用 `Intl.DateTimeFormat` + `timeZone: snapshot.timezone` + `formatToParts()` 组装 `datetime-local` 初值（不使用 `toISOString().slice()` 或运行环境时区）。`formatDuration` 将秒数一次性按分钟四舍五入：
 
   ```ts
@@ -299,14 +299,14 @@
   })
   ```
 
-  托盘显示调用主窗口 `show` 与 `set_focus`，退出通过 `AppHandle::exit(0)`，以上不调用打卡命令。重启从数据库恢复活动段和主题，重新取当天统计；锁屏、休眠、唤醒和隐藏窗口只刷新，不改变任何区间。
-- [ ] **跑绿并手测。** `npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml`。原生窗口验证拖动、展开和收起、托盘找回、关窗隐藏、退出后重开、休眠/唤醒、重复启动、系统缩放和拔掉副屏。用键盘 Tab、Enter、Escape 完成打卡、换肤和明细返回。
+  托盘显示调用主窗口 `show` 与 `set_focus`，退出通过 `AppHandle::exit(0)`，以上不调用下潜命令。重启从数据库恢复活动段和主题，重新取当天统计；锁屏、休眠、唤醒和隐藏窗口只刷新，不改变任何区间。
+- [ ] **跑绿并手测。** `npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml`。原生窗口验证拖动、展开和收起、托盘找回、关窗隐藏、退出后重开、休眠/唤醒、重复启动、系统缩放和拔掉副屏。用键盘 Tab、Enter、Escape 完成下潜、换肤和明细返回。
 
 ## Task 7：构建、签名与双平台验收
 
 **范围：** `src-tauri/tauri.conf.json`、`src-tauri/icons/`、`docs/release-checklist.md`。构建和真实安装分开登记，未拿到平台机器或签名授权就不声称平台通过。
 
-- [ ] **写验收清单。** 按 Windows 10/11 x64、macOS 13+ 的 Apple Silicon/Intel 列矩阵；记录版本、安装包文件名、安装步骤及 `PASS` 或实际阻塞原因。至少覆盖干净环境安装、无需账号且断网运行、真实多段打卡、本地重启恢复、五皮肤共享数据、托盘或菜单栏、键盘操作。测试记录使用专用 OS 用户或测试机，不污染用户现有数据。
+- [ ] **写验收清单。** 按 Windows 10/11 x64、macOS 13+ 的 Apple Silicon/Intel 列矩阵；记录版本、安装包文件名、安装步骤及 `PASS` 或实际阻塞原因。至少覆盖干净环境安装、无需账号且断网运行、真实多段下潜、本地重启恢复、五皮肤共享数据、托盘或菜单栏、键盘操作。测试记录使用专用 OS 用户或测试机，不污染用户现有数据。
 - [ ] **配置包与图标。** 以原创小艇为应用图标，生成平台图标而不使用游戏素材。配上模板生成的稳定的产品标识、版本和 bundle 通用配置；Windows WebView2 缺失时由安装包下载 bootstrapper（已安装可直接用，运行时无需联网）。关键配置：
 
   ```json

@@ -58,7 +58,7 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run tauri dev
 ```
 
-测试原生界面时，在启动命令前设置 `PIXEL_CHECKIN_DATA_DIR` 为一个空的临时目录，可避免写入日常记录。`npm run dev` 单独启动 Web 页面不会提供原生打卡存储。
+测试原生界面时，在启动命令前设置 `PIXEL_CHECKIN_DATA_DIR` 为一个空的临时目录，可避免写入日常记录。`npm run dev` 单独启动 Web 页面不会提供原生下潜存储。
 
 macOS 在本机执行 `npm run tauri build -- --bundles dmg`；Windows 在 x64 构建机执行 `npm run tauri build -- --bundles nsis`。双架构 macOS 发布使用 `--target universal-apple-darwin`，且须有对应 Rust target。公开分发前需完成系统签名、公证和真机验收。
 

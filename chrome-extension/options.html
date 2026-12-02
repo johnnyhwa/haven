@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>归处 · 下潜站点设置</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px; width: min(100vw, 420px); min-width: 350px; color: #142a40; background: #f4f8fc; font: 13px/1.55 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 19px; margin: 0; }
+  header p { color: #415e73; margin: 2px 0 0; }
+  form { display: grid; gap: 12px; margin-top: 18px; }
+  label { display: grid; gap: 5px; font-weight: 650; }
+  input { width: 100%; padding: 8px; border: 1px solid #788a9a; border-radius: 6px; font: inherit; font-weight: 400; }
+  summary { cursor: pointer; color: #415e73; }
+  details label { margin-top: 8px; }
+  button { cursor: pointer; padding: 7px 12px; border: 1px solid #788a9a; border-radius: 6px; color: inherit; background: white; font: inherit; }
+  .save { border-color: #153d54; color: white; background: #153d54; }
+  .actions { display: flex; gap: 8px; }
+  p { margin: 0; }
+  #status { min-height: 20px; }
+</style>
+<header>
+  <img src="icons/32x32.png" width="32" height="32" alt="">
+  <div><h1>下潜站点设置</h1><p>配置一次，打开对应页面即可自动显示</p></div>
+</header>
+<form id="settings">
+  <label>下潜页面地址<input id="page" type="url" required autocomplete="off" spellcheck="false"></label>
+  <label>下潜接口地址<input id="endpoint" type="url" required autocomplete="off" spellcheck="false"></label>
+  <details id="advanced">
+    <summary>高级：独立子框架</summary>
+    <label>独立下潜子框架地址（可选）<input id="frame" type="url" autocomplete="off" spellcheck="false"></label>
+  </details>
+  <p>地址仅保存在本机。扩展只申请已配置页面的站点权限，不请求任何接口。</p>
+  <div class="actions">
+    <button type="submit" class="save">保存并授权</button>
+    <button type="button" id="clear">清除设置</button>
+  </div>
+  <p id="status" role="status"></p>
+</form>
+<script src="options.js"></script>
+</html>
