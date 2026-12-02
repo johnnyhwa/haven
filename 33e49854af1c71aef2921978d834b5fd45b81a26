@@ -1,0 +1,288 @@
+src-tauri/build.rs
+  85e0b1a3d0d98237 1-3
+src-tauri/src/main.rs
+  85e0b1a3d0d98237 1-6
+package.json
+  85e0b1a3d0d98237 1-23
+src-tauri/tauri.linux.conf.json
+  85e0b1a3d0d98237 1-3
+src/assets/tauri.svg
+  85e0b1a3d0d98237 1-6
+src/assets/typescript.svg
+  85e0b1a3d0d98237 1-25
+src-tauri/.gitignore
+  85e0b1a3d0d98237 1-7
+src/widget.test.ts
+  85e0b1a3d0d98237 1-77
+src-tauri/src/domain.rs
+  85e0b1a3d0d98237 1-83
+src-tauri/src/lib.rs
+  85e0b1a3d0d98237 1-34
+src/view.test.ts
+  85e0b1a3d0d98237 1-49
+docs/superpowers/specs/2026-12-02-desktop-checkin-design.md
+  85e0b1a3d0d98237 1-64
+docs/release-checklist.md
+  85e0b1a3d0d98237 1-35
+src-tauri/tests/clock.rs
+  85e0b1a3d0d98237 1-226
+src-tauri/capabilities/default.json
+  85e0b1a3d0d98237 1-10
+src-tauri/icons/android/values/ic_launcher_background.xml
+  85e0b1a3d0d98237 1-4
+.gitignore
+  85e0b1a3d0d98237 1-25
+src/skins/scenes.test.ts
+  85e0b1a3d0d98237 1-31
+src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml
+  85e0b1a3d0d98237 1-5
+src-tauri/icons/boat.svg
+  85e0b1a3d0d98237 1-10
+src/view.ts
+  85e0b1a3d0d98237 1-41
+src/assets/vite.svg
+  85e0b1a3d0d98237 1
+docs/superpowers/plans/2026-12-02-desktop-checkin-implementation.md
+  85e0b1a3d0d98237 1-338
+src-tauri/src/stats.rs
+  85e0b1a3d0d98237 1-99
+src-tauri/src/store.rs
+  85e0b1a3d0d98237 1-298
+src/api.ts
+  85e0b1a3d0d98237 1-61
+src/main.ts
+  85e0b1a3d0d98237 1-327
+src-tauri/src/commands.rs
+  85e0b1a3d0d98237 1-75
+README.md
+  85e0b1a3d0d98237 1-28
+src/skins/scenes.ts
+  85e0b1a3d0d98237 1-205
+vite.config.ts
+  85e0b1a3d0d98237 1-30
+src-tauri/tauri.conf.json
+  85e0b1a3d0d98237 1-44
+vitest.config.ts
+  85e0b1a3d0d98237 1-5
+.vscode/extensions.json
+  85e0b1a3d0d98237 1-3
+src/controller.test.ts
+  85e0b1a3d0d98237 1-57
+tsconfig.json
+  85e0b1a3d0d98237 1-23
+src-tauri/migrations/001_init.sql
+  85e0b1a3d0d98237 1-10
+index.html
+  85e0b1a3d0d98237 1-13
+src/skins/catalog.ts
+  85e0b1a3d0d98237 1-13
+.github/workflows/release.yml
+  85e0b1a3d0d98237 1-182
+src-tauri/Cargo.toml
+  85e0b1a3d0d98237 1-40
+src/styles.css
+  85e0b1a3d0d98237 1-79
+src-tauri/src/desktop.rs
+  85e0b1a3d0d98237 1-99
+src/controller.ts
+  85e0b1a3d0d98237 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "33e49854af1c71aef2921978d834b5fd45b81a26",
+  "prompts": {
+    "85e0b1a3d0d98237": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2349d-0bbd-72c2-a1e0-7005f209e68b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 2834,
+      "total_deletions": 1,
+      "accepted_lines": 2833,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "src/skins/catalog.ts": {
+          "additions": 13,
+          "accepted_lines": 13
+        },
+        "src-tauri/tests/clock.rs": {
+          "additions": 226,
+          "accepted_lines": 226
+        },
+        ".gitignore": {
+          "additions": 25,
+          "accepted_lines": 25
+        },
+        "docs/superpowers/plans/2026-12-02-desktop-checkin-implementation.md": {
+          "additions": 338,
+          "accepted_lines": 338
+        },
+        "src-tauri/icons/boat.svg": {
+          "additions": 10,
+          "accepted_lines": 10
+        },
+        "src-tauri/capabilities/default.json": {
+          "additions": 10,
+          "accepted_lines": 10
+        },
+        "src-tauri/build.rs": {
+          "additions": 3,
+          "accepted_lines": 3
+        },
+        "src-tauri/tauri.conf.json": {
+          "additions": 44,
+          "accepted_lines": 44
+        },
+        "src-tauri/src/main.rs": {
+          "additions": 6,
+          "accepted_lines": 6
+        },
+        "src/view.test.ts": {
+          "additions": 49,
+          "accepted_lines": 49
+        },
+        "src-tauri/src/lib.rs": {
+          "additions": 34,
+          "accepted_lines": 34
+        },
+        "tsconfig.json": {
+          "additions": 23,
+          "accepted_lines": 23
+        },
+        "src/assets/typescript.svg": {
+          "additions": 25,
+          "accepted_lines": 25
+        },
+        "vitest.config.ts": {
+          "additions": 5,
+          "accepted_lines": 5
+        },
+        "src-tauri/src/stats.rs": {
+          "additions": 99,
+          "accepted_lines": 99
+        },
+        ".github/workflows/release.yml": {
+          "additions": 182,
+          "accepted_lines": 182
+        },
+        "src-tauri/src/domain.rs": {
+          "additions": 83,
+          "accepted_lines": 83
+        },
+        "docs/superpowers/specs/2026-12-02-desktop-checkin-design.md": {
+          "additions": 65,
+          "deletions": 1,
+          "accepted_lines": 64
+        },
+        "src-tauri/icons/android/values/ic_launcher_background.xml": {
+          "additions": 4,
+          "accepted_lines": 4
+        },
+        "src/controller.ts": {
+          "additions": 36,
+          "accepted_lines": 36
+        },
+        ".vscode/extensions.json": {
+          "additions": 3,
+          "accepted_lines": 3
+        },
+        "src/widget.test.ts": {
+          "additions": 77,
+          "accepted_lines": 77
+        },
+        "index.html": {
+          "additions": 13,
+          "accepted_lines": 13
+        },
+        "src-tauri/migrations/001_init.sql": {
+          "additions": 10,
+          "accepted_lines": 10
+        },
+        "README.md": {
+          "additions": 28,
+          "accepted_lines": 28
+        },
+        "src/api.ts": {
+          "additions": 61,
+          "accepted_lines": 61
+        },
+        "src/assets/tauri.svg": {
+          "additions": 6,
+          "accepted_lines": 6
+        },
+        "src/skins/scenes.ts": {
+          "additions": 205,
+          "accepted_lines": 205
+        },
+        "package.json": {
+          "additions": 23,
+          "accepted_lines": 23
+        },
+        "src/controller.test.ts": {
+          "additions": 57,
+          "accepted_lines": 57
+        },
+        "vite.config.ts": {
+          "additions": 30,
+          "accepted_lines": 30
+        },
+        "src-tauri/Cargo.toml": {
+          "additions": 40,
+          "accepted_lines": 40
+        },
+        "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml": {
+          "additions": 5,
+          "accepted_lines": 5
+        },
+        "src-tauri/src/desktop.rs": {
+          "additions": 99,
+          "accepted_lines": 99
+        },
+        "src-tauri/tauri.linux.conf.json": {
+          "additions": 3,
+          "accepted_lines": 3
+        },
+        "src/assets/vite.svg": {
+          "additions": 1,
+          "accepted_lines": 1
+        },
+        "src-tauri/src/commands.rs": {
+          "additions": 75,
+          "accepted_lines": 75
+        },
+        "src-tauri/src/store.rs": {
+          "additions": 298,
+          "accepted_lines": 298
+        },
+        "src/main.ts": {
+          "additions": 327,
+          "accepted_lines": 327
+        },
+        "src/styles.css": {
+          "additions": 79,
+          "accepted_lines": 79
+        },
+        "src/skins/scenes.test.ts": {
+          "additions": 31,
+          "accepted_lines": 31
+        },
+        "src/view.ts": {
+          "additions": 41,
+          "accepted_lines": 41
+        },
+        "docs/release-checklist.md": {
+          "additions": 35,
+          "accepted_lines": 35
+        },
+        "src-tauri/.gitignore": {
+          "additions": 7,
+          "accepted_lines": 7
+        }
+      }
+    }
+  }
+}
