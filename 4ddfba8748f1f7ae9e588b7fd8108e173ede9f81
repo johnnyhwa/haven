@@ -1,0 +1,30 @@
+.github/workflows/release-trial.yml
+  01647a93d0a80614 7,32-38,55,57,59-66,96-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "4ddfba8748f1f7ae9e588b7fd8108e173ede9f81",
+  "prompts": {
+    "01647a93d0a80614": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ff6-b3fe-7b92-bc5f-36ae8309e443",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "huahaoze",
+      "messages": [],
+      "total_additions": 20,
+      "total_deletions": 66,
+      "accepted_lines": 20,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        ".github/workflows/release-trial.yml": {
+          "additions": 20,
+          "deletions": 66,
+          "accepted_lines": 20
+        }
+      }
+    }
+  }
+}
