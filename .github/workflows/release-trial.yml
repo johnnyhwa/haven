@@ -1,0 +1,143 @@
+name: Publish Trial Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish as a trial
+        required: true
+        type: string
+      build_run:
+        description: Release workflow run ID containing successful Windows and Linux builds
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+  BUILD_RUN: ${{ inputs.build_run }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-macos:
+    name: Build Apple Silicon trial installer
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Verify the tag and source artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" |
+            jq -e --arg tag "$RELEASE_TAG" --arg commit "$commit" '
+              .path == ".github/workflows/release.yml" and .event == "push" and
+              .head_branch == $tag and .head_sha == $commit and .status == "completed"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/jobs" |
+            jq -e '[.jobs[] | select(.conclusion == "success") | .name] |
+              contains(["Build windows", "Build linux"])'
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag }}
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Build and verify the ad-hoc signed DMG
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add aarch64-apple-darwin
+          npm ci
+          npm test
+          npm run tauri build -- --target aarch64-apple-darwin --bundles dmg -- --locked
+          shopt -s nullglob
+          images=(src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg)
+          [[ "${#images[@]}" == 1 ]]
+          hdiutil verify "${images[0]}"
+          mkdir -p release-assets
+          cp "${images[0]}" "release-assets/guichu-$RELEASE_TAG-macos-arm64.dmg"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guichu-macos-trial
+          path: release-assets/
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub pre-release
+    needs: build-macos
+    runs-on: ubuntu-22.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: guichu-macos-trial
+          path: release-assets/
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: guichu-windows
+          path: release-assets/
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: guichu-linux
+          path: release-assets/
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+
+      - name: Check installers and publish
+        working-directory: release-assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(
+            "guichu-$RELEASE_TAG-macos-arm64.dmg"
+            "guichu-$RELEASE_TAG-windows-x64-setup.exe"
+            "guichu-$RELEASE_TAG-linux-x64.AppImage"
+            "guichu-$RELEASE_TAG-linux-x64.deb"
+          )
+          for file in "${files[@]}"; do test -s "$file"; done
+          dpkg-deb --info "guichu-$RELEASE_TAG-linux-x64.deb"
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/trial-notes.md" <<'EOF'
+          本版本为试用预发行版，不替代正式版。
+
+          - 周一自动切换到新一周，保留旧数据，并可回看最近四个有记录的周。
+          - 明细支持确认后删除本周单条记录，自动重算累计时长和周平均。
+          - 新增 Dota 2、黑神话：悟空、宇宙环游、沙滩日落、大阪夜景五款像素主题。
+
+          ### 下载
+
+          - **macOS 13+（仅 Apple Silicon）**：`.dmg` 为临时签名试用包，**未经 Apple 公证**，不支持 Intel Mac，首次打开可能被 Gatekeeper 拦截。
+          - **Windows 10/11（x64）**：`.exe` 安装器未做 Authenticode 代码签名。
+          - **Linux（x64）**：可用 `.AppImage` 或 `.deb`。
+
+          安装包校验值见 `SHA256SUMS.txt`。
+          EOF
+          gh release create "$RELEASE_TAG" "${files[@]}" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "归处 $RELEASE_TAG 试用版" --notes-file "$RUNNER_TEMP/trial-notes.md"
