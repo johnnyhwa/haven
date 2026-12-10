@@ -6,6 +6,7 @@ const state: Snapshot = {
   skin: 'boat',
   timezone: 'Asia/Shanghai',
   weekKey: '2026-11-30',
+  nextWeekStartMs: Date.now() + 60_000,
   todayWeekday: 2,
   today: { state: 'active', completedSeconds: 0, runningSeconds: 8 },
   week: [],
@@ -21,7 +22,9 @@ const makeBackend = () => ({
   stop: vi.fn().mockResolvedValue({ ...state, activePunch: null }),
   setSkin: vi.fn().mockResolvedValue({ ...state, skin: 'inn' }),
   save: vi.fn().mockResolvedValue(state),
+  remove: vi.fn().mockResolvedValue(state),
   dayRecords: vi.fn().mockResolvedValue([]),
+  recentWeeks: vi.fn().mockResolvedValue([]),
 })
 
 it('does not change the running punch or panel when reskinning', async () => {

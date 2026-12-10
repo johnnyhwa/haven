@@ -1,4 +1,4 @@
-import type { api, SavePunch, SkinId, Snapshot, Weekday } from './api'
+import type { api, DeletePunch, SavePunch, SkinId, Snapshot, Weekday } from './api'
 import type { Panel } from './view'
 
 export function createController(backend: typeof api, initial: Snapshot) {
@@ -6,6 +6,11 @@ export function createController(backend: typeof api, initial: Snapshot) {
   let panel: Panel = 'closed'
   let writing = false
   let revision = 0
+
+  function weekContext() {
+    const { weekKey, timezone } = snapshot
+    return { weekKey, timezone }
+  }
 
   async function write(action: () => Promise<Snapshot>) {
     if (writing) return
@@ -25,7 +30,9 @@ export function createController(backend: typeof api, initial: Snapshot) {
     togglePunch: () => write(snapshot.activePunch ? backend.stop : backend.start),
     setSkin: (skin: SkinId) => write(() => backend.setSkin(skin)),
     savePunch: (input: SavePunch) => write(() => backend.save(input)),
-    dayRecords: (weekday: Weekday) => backend.dayRecords(weekday),
+    deletePunch: (input: DeletePunch) => write(() => backend.remove(input)),
+    dayRecords: (weekday: Weekday) => backend.dayRecords(weekday, weekContext()),
+    recentWeeks: () => backend.recentWeeks(weekContext()),
     async refresh() {
       if (writing) return
       const request = ++revision

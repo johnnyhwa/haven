@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
+import type { SkinId } from './skins/catalog'
 
-export type SkinId = 'boat' | 'sonar' | 'cafe' | 'farm' | 'inn'
+export type { SkinId } from './skins/catalog'
 export type DayState = 'future' | 'missing' | 'active' | 'complete'
 export type Weekday = 0 | 1 | 2 | 3 | 4
 
@@ -21,9 +22,13 @@ export interface WeekRecord extends Punch {
   endWeekday: Weekday | null
 }
 
-export interface Snapshot {
+export interface WeekContext {
   timezone: string
   weekKey: string
+}
+
+export interface Snapshot extends WeekContext {
+  nextWeekStartMs: number
   todayWeekday: number
   skin: SkinId
   today: DaySummary
@@ -34,13 +39,21 @@ export interface Snapshot {
   staleOpen: boolean
 }
 
-export interface SavePunch {
+export interface SavePunch extends WeekContext {
   id: number | null
   weekday: Weekday
-  timezone: string
-  weekKey: string
   startTime: string
   endTime: string
+}
+
+export interface DeletePunch extends Punch, WeekContext {
+  weekday: Weekday
+}
+
+export interface HistoryWeek {
+  weekKey: string
+  records: Punch[]
+  averageSeconds: number | null
 }
 
 export const api = {
@@ -48,7 +61,9 @@ export const api = {
   start: () => invoke<Snapshot>('start_punch'),
   stop: () => invoke<Snapshot>('end_punch'),
   save: (input: SavePunch) => invoke<Snapshot>('save_punch', { input }),
-  dayRecords: (weekday: Weekday) => invoke<WeekRecord[]>('day_records', { weekday }),
+  remove: (input: DeletePunch) => invoke<Snapshot>('delete_punch', { input }),
+  dayRecords: (weekday: Weekday, context: WeekContext) => invoke<WeekRecord[]>('day_records', { weekday, ...context }),
+  recentWeeks: (context: WeekContext) => invoke<HistoryWeek[]>('recent_weeks', { ...context }),
   setSkin: (skin: SkinId) => invoke<Snapshot>('set_skin', { skin }),
 }
 

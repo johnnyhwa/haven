@@ -86,6 +86,7 @@ pub fn summarize(punches: &[Punch], zone: Tz, now_ms: i64, skin: &str) -> Snapsh
     Snapshot {
         timezone: zone.name().into(),
         week_key: week_start.to_string(),
+        next_week_start_ms: start_of_day(zone, week_start + Days::new(7)),
         today_weekday: today.weekday().num_days_from_monday() as u8,
         skin: skin.into(),
         today: day(today),

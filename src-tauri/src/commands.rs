@@ -1,5 +1,5 @@
 use crate::{
-    domain::{ClockError, SavePunch, Snapshot, WeekRecord},
+    domain::{ClockError, DeletePunch, HistoryWeek, SavePunch, Snapshot, WeekRecord},
     store::Store,
 };
 use serde::Serialize;
@@ -65,8 +65,33 @@ pub(crate) fn save_punch(state: State<'_, Mutex<Store>>, input: SavePunch) -> Re
 }
 
 #[tauri::command]
-pub(crate) fn day_records(state: State<'_, Mutex<Store>>, weekday: u8) -> Result<Vec<WeekRecord>> {
-    Ok(locked(&state)?.weekday_records(weekday, now())?)
+pub(crate) fn day_records(
+    state: State<'_, Mutex<Store>>,
+    weekday: u8,
+    timezone: &str,
+    week_key: &str,
+) -> Result<Vec<WeekRecord>> {
+    let store = locked(&state)?;
+    let moment = now();
+    store.check_week(timezone, week_key, moment)?;
+    Ok(store.weekday_records(weekday, moment)?)
+}
+
+#[tauri::command]
+pub(crate) fn recent_weeks(
+    state: State<'_, Mutex<Store>>,
+    timezone: &str,
+    week_key: &str,
+) -> Result<Vec<HistoryWeek>> {
+    let store = locked(&state)?;
+    let moment = now();
+    store.check_week(timezone, week_key, moment)?;
+    Ok(store.recent_weeks(moment)?)
+}
+
+#[tauri::command]
+pub(crate) fn delete_punch(state: State<'_, Mutex<Store>>, input: DeletePunch) -> Result<Snapshot> {
+    Ok(locked(&state)?.delete_weekday(&input, now())?)
 }
 
 #[tauri::command]

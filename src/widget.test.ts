@@ -10,6 +10,7 @@ it('keeps one record across skins and retains a rejected correction', async () =
   }
   const initial: Snapshot = {
     skin: 'boat', timezone: 'Asia/Shanghai', weekKey: '2026-11-30', todayWeekday: 2,
+    nextWeekStartMs: Date.now() + 60_000,
     today, activePunch: null, activeWeekday: null, staleOpen: false,
     week: Array.from({ length: 5 }, () => today), averageSeconds: null,
   }
@@ -27,7 +28,7 @@ it('keeps one record across skins and retains a rejected correction', async () =
         today: complete, week: snapshot.week.map((day, index) => index === 2 ? complete : day) }
     }
     if (command === 'save_punch') throw { message: '这段时间和已有记录重叠。' }
-    return command === 'day_records' ? [] : snapshot
+    return command === 'day_records' || command === 'recent_weeks' ? [] : snapshot
   })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
@@ -43,6 +44,12 @@ it('keeps one record across skins and retains a rejected correction', async () =
   expect(get('log-today').textContent).toBe('今日 0.5 小时')
   expect(get('log-average').textContent).toBe('周均 —')
   const select = get<HTMLSelectElement>('skin')
+  expect([...select.options].slice(-5).map(option => option.text)).toEqual([
+    'Dota 2', '黑神话：悟空', '宇宙环游', '沙滩日落', '大阪夜景',
+  ])
+  select.value = 'wukong'
+  select.dispatchEvent(new Event('change'))
+  await vi.waitFor(() => expect(get('status').textContent).toBe('探山中'))
   select.value = 'farm'
   select.dispatchEvent(new Event('change'))
   await vi.waitFor(() => expect(get('status').textContent).toBe('在田里'))

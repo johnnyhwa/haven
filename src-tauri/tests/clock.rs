@@ -1,4 +1,8 @@
-use desktop_checkin_lib::{domain::Punch, stats::summarize, store::Store};
+use desktop_checkin_lib::{
+    domain::{ClockError, DeletePunch, Punch},
+    stats::summarize,
+    store::Store,
+};
 
 fn at(value: &str) -> i64 {
     chrono::DateTime::parse_from_rfc3339(value)
@@ -102,6 +106,30 @@ fn restart_preserves_open_punch_skin_and_time_zone() {
         store.stop(start + 7200000).unwrap().today.completed_seconds,
         3600.0
     );
+}
+
+#[test]
+fn the_five_new_skins_persist_without_touching_the_open_punch() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("clock.sqlite3");
+    let mut store = Store::open(&path, "Asia/Shanghai").unwrap();
+    let start = at("2026-12-10T09:00:00+08:00");
+    let original = store.start(start).unwrap().active_punch.unwrap();
+
+    for skin in ["dota", "wukong", "space", "sunset", "osaka"] {
+        let selected = store.set_skin(skin, start + 1_000).unwrap();
+        assert_eq!(selected.skin, skin);
+        assert_eq!(selected.active_punch.unwrap().id, original.id);
+        drop(store);
+        store = Store::open(&path, "Asia/Shanghai").unwrap();
+        let reopened = store.snapshot(start + 1_000).unwrap();
+        assert_eq!(reopened.skin, skin);
+        assert_eq!(reopened.active_punch.unwrap().id, original.id);
+    }
+    assert!(matches!(
+        store.set_skin("unknown", start + 1_000),
+        Err(ClockError::UnknownSkin)
+    ));
 }
 
 #[test]
@@ -223,4 +251,83 @@ fn editing_a_cross_midnight_record_keeps_the_original_end_weekday() {
     let saved = &store.weekday_records(1, now).unwrap()[0].punch;
     assert_eq!(saved.start_ms, start);
     assert_eq!(saved.end_ms, Some(at("2026-12-02T02:00:15+08:00")));
+}
+
+#[test]
+fn monday_resets_the_current_view_and_preserves_recent_nonempty_weeks() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("clock.sqlite3");
+    let mut store = Store::open(&path, "Asia/Shanghai").unwrap();
+    let monday = at("2026-12-07T00:00:00+08:00");
+    for (start, end) in [
+        ("2026-10-02T09:00:00+08:00", "2026-10-02T10:00:00+08:00"),
+        ("2026-10-30T09:00:00+08:00", "2026-10-30T10:00:00+08:00"),
+        ("2026-11-06T09:00:00+08:00", "2026-11-06T10:00:00+08:00"),
+        ("2026-11-20T09:00:00+08:00", "2026-11-20T10:00:00+08:00"),
+        ("2026-12-04T09:00:00+08:00", "2026-12-04T11:00:00+08:00"),
+        ("2026-12-06T23:00:00+08:00", "2026-12-07T00:00:00+08:00"),
+    ] {
+        store.save(None, at(start), at(end), monday).unwrap();
+    }
+    let sunday = store.snapshot(monday - 1).unwrap();
+    assert_eq!(sunday.average_seconds, Some(7200.0));
+    assert_eq!(sunday.next_week_start_ms, monday);
+    drop(store);
+
+    let reopened = Store::open(&path, "Asia/Shanghai").unwrap();
+    let current = reopened.snapshot(monday).unwrap();
+    assert_eq!(current.week_key, "2026-12-07");
+    assert_eq!(current.today.completed_seconds, 0.0);
+    assert_eq!(current.average_seconds, None);
+    assert!(reopened.weekday_records(0, monday).unwrap().is_empty());
+    let history = reopened.recent_weeks(monday).unwrap();
+    assert_eq!(
+        history.iter().map(|week| week.week_key.as_str()).collect::<Vec<_>>(),
+        ["2026-11-30", "2026-11-16", "2026-11-02", "2026-10-26"]
+    );
+    assert_eq!(history[0].records.len(), 2);
+    assert_eq!(history[0].average_seconds, Some(7200.0));
+}
+
+#[test]
+fn an_open_cross_week_punch_keeps_running_but_only_counts_new_week_time() {
+    let mut store = Store::open(std::path::Path::new(":memory:"), "Asia/Shanghai").unwrap();
+    let start = at("2026-12-06T22:00:00+08:00");
+    let midnight = at("2026-12-07T00:00:00+08:00");
+    let end = at("2026-12-07T01:00:00+08:00");
+    store.start(start).unwrap();
+    assert_eq!(store.snapshot(midnight).unwrap().today.running_seconds, 0.0);
+    assert_eq!(store.snapshot(end).unwrap().today.running_seconds, 3600.0);
+    let stopped = store.stop(end).unwrap();
+    assert_eq!(stopped.average_seconds, Some(3600.0));
+    let history = store.recent_weeks(end).unwrap();
+    assert_eq!(history.len(), 1);
+    assert_eq!(history[0].records[0].start_ms, start);
+    assert_eq!(history[0].average_seconds, None);
+}
+
+#[test]
+fn deleting_one_record_recalculates_the_week_and_rejects_stale_input() {
+    let mut store = Store::open(std::path::Path::new(":memory:"), "Asia/Shanghai").unwrap();
+    let now = at("2026-12-08T12:00:00+08:00");
+    store.save_weekday(None, 0, "09:00:00", "10:00:00", now).unwrap();
+    store.save_weekday(None, 1, "09:00:00", "11:00:00", now).unwrap();
+    let input = DeletePunch {
+        punch: store.weekday_records(1, now).unwrap().remove(0).punch,
+        weekday: 1,
+        timezone: "Asia/Shanghai".into(),
+        week_key: "2026-12-07".into(),
+    };
+    assert!(matches!(
+        store.delete_weekday(&input, at("2026-12-14T00:00:00+08:00")),
+        Err(ClockError::ChangedWeek)
+    ));
+    let updated = store.delete_weekday(&input, now).unwrap();
+    assert_eq!(updated.today.completed_seconds, 0.0);
+    assert_eq!(updated.average_seconds, Some(3600.0));
+    assert!(store.weekday_records(1, now).unwrap().is_empty());
+
+    store.save_weekday(None, 1, "09:00:00", "10:00:00", now).unwrap();
+    assert!(matches!(store.delete_weekday(&input, now), Err(ClockError::MissingPunch)));
+    assert_eq!(store.weekday_records(1, now).unwrap().len(), 1);
 }

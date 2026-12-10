@@ -1,5 +1,5 @@
 use crate::{
-    domain::{ClockError, Punch, Snapshot, WeekRecord},
+    domain::{ClockError, DeletePunch, HistoryWeek, Punch, Snapshot, WeekRecord},
     stats::{business_index, local_date, monday, start_of_day, summarize},
 };
 use chrono::{Days, NaiveDate, NaiveTime, TimeZone, Timelike};
@@ -147,6 +147,51 @@ impl Store {
             .collect())
     }
 
+    pub fn recent_weeks(&self, now: i64) -> Result<Vec<HistoryWeek>> {
+        let mut boundary = start_of_day(self.zone, monday(local_date(self.zone, now)));
+        let mut weeks = Vec::new();
+        let mut latest = self.connection.prepare(
+            "SELECT MAX(min(coalesce(end_ms, ?1), ?1)) FROM punches WHERE start_ms < ?1",
+        )?;
+        for _ in 0..4 {
+            let Some(end) = latest.query_row([boundary], |row| row.get::<_, Option<i64>>(0))?
+            else {
+                break;
+            };
+            let week = monday(local_date(self.zone, end - 1));
+            let start = start_of_day(self.zone, week);
+            let next = start_of_day(self.zone, week + Days::new(7));
+            let records = records_between(&self.connection, start, next)?;
+            let average_seconds = summarize(&records, self.zone, next - 1, "").average_seconds;
+            weeks.push(HistoryWeek {
+                week_key: week.to_string(),
+                records,
+                average_seconds,
+            });
+            boundary = start;
+        }
+        Ok(weeks)
+    }
+
+    pub fn delete_weekday(&mut self, input: &DeletePunch, now: i64) -> Result<Snapshot> {
+        self.check_week(&input.timezone, &input.week_key, now)?;
+        let (_, date) = self.weekday_date(input.weekday, now)?;
+        let start = start_of_day(self.zone, date);
+        let end = start_of_day(self.zone, date + Days::new(1));
+        self.write(now, |transaction| {
+            let punch = &input.punch;
+            let deleted = transaction.execute(
+                "DELETE FROM punches WHERE id = ?1 AND start_ms = ?2 AND end_ms IS ?3
+                 AND start_ms < ?5 AND (end_ms IS NULL OR end_ms > ?4)",
+                params![punch.id, punch.start_ms, punch.end_ms, start, end],
+            )?;
+            if deleted == 0 {
+                return Err(ClockError::MissingPunch);
+            }
+            Ok(())
+        })
+    }
+
     pub fn save_weekday(
         &mut self,
         id: Option<i64>,
@@ -219,7 +264,10 @@ impl Store {
     }
 
     pub fn set_skin(&mut self, skin: &str, now: i64) -> Result<Snapshot> {
-        if !matches!(skin, "boat" | "sonar" | "cafe" | "farm" | "inn") {
+        if !matches!(
+            skin,
+            "boat" | "sonar" | "cafe" | "farm" | "inn" | "dota" | "wukong" | "space" | "sunset" | "osaka"
+        ) {
             return Err(ClockError::UnknownSkin);
         }
         self.write(now, |transaction| {

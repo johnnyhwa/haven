@@ -1,7 +1,8 @@
 import type { SkinId } from '../api'
 import type { Phase } from '../view'
+import { ancientRiver, mountainTemple, orbitalJourney, osakaNight, sunsetBeach } from './journeys'
 
-type Draw = (left: number, top: number, width: number, height: number, color: string) => void
+export type Draw = (left: number, top: number, width: number, height: number, color: string) => void
 
 function pixels(canvas: HTMLCanvasElement): Draw | undefined {
   const art = canvas.getContext('2d')
@@ -196,10 +197,20 @@ function building(rect: Draw, phase: Phase, inn: boolean) {
   }
 }
 
+const painters: Record<SkinId, (rect: Draw, phase: Phase) => void> = {
+  boat: (rect, phase) => sea(rect, phase, false),
+  sonar: (rect, phase) => sea(rect, phase, true),
+  cafe: (rect, phase) => building(rect, phase, false),
+  farm,
+  inn: (rect, phase) => building(rect, phase, true),
+  dota: ancientRiver,
+  wukong: mountainTemple,
+  space: orbitalJourney,
+  sunset: sunsetBeach,
+  osaka: osakaNight,
+}
+
 export function paint(canvas: HTMLCanvasElement, skin: SkinId, phase: Phase) {
   const rect = pixels(canvas)
-  if (!rect) return
-  if (skin === 'boat' || skin === 'sonar') sea(rect, phase, skin === 'sonar')
-  else if (skin === 'farm') farm(rect, phase)
-  else building(rect, phase, skin === 'inn')
+  if (rect) painters[skin](rect, phase)
 }

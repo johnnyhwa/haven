@@ -30,6 +30,26 @@ button { min-height: 26px; padding: 3px 8px; }
   --ink: #ffe9b9; --soft: #e1c48b; --shell: #292a34; --rim: #a1814d;
   --action: #deb46a; --action-ink: #302130; --plot: #1d202d; --mark: #85a2d6; --line: #f2c579;
 }
+#app[data-skin="dota"] {
+  --ink: #f1f1dc; --soft: #bdcdc1; --shell: #263940; --rim: #668479;
+  --action: #a1e0c0; --action-ink: #1d372e; --plot: #1e2e37; --mark: #7dc8af; --line: #efbc7d;
+}
+#app[data-skin="wukong"] {
+  --ink: #fbebd1; --soft: #dbc1a5; --shell: #382f32; --rim: #9c7763;
+  --action: #e7be81; --action-ink: #3d2c2a; --plot: #2d292e; --mark: #ce8b6b; --line: #f2ce92;
+}
+#app[data-skin="space"] {
+  --ink: #f0e8f8; --soft: #bbb3d6; --shell: #252643; --rim: #747fad;
+  --action: #99d5e1; --action-ink: #1e3347; --plot: #1b1c37; --mark: #d2a9ed; --line: #a1f0da;
+}
+#app[data-skin="sunset"] {
+  --ink: #fceee7; --soft: #ecd1d4; --shell: #61425d; --rim: #b77988;
+  --action: #ffd4a9; --action-ink: #59394b; --plot: #533950; --mark: #f4a6a2; --line: #ffe2a9;
+}
+#app[data-skin="osaka"] {
+  --ink: #f8edf5; --soft: #d5c6e0; --shell: #302842; --rim: #826b96;
+  --action: #f0a3c4; --action-ink: #41233a; --plot: #252237; --mark: #80d9db; --line: #ffc78e;
+}
 
 #widget { position: relative; height: 120px; overflow: hidden; }
 header, footer, .log-head { display: flex; align-items: center; gap: 5px; }
@@ -37,6 +57,7 @@ header, footer, .log-head { display: flex; align-items: center; gap: 5px; }
 #widget header { top: 5px; }
 #widget footer { bottom: 5px; }
 #skin { max-width: 85px; min-height: 21px; font-size: 10px; border-radius: 6px; }
+[data-skin="wukong"] #skin { max-width: 96px; }
 #status { margin-left: auto; padding: 3px 5px; border-radius: 6px; font-size: 9px; color: var(--ink); background: var(--shell); white-space: nowrap; }
 #status::before { display: inline-block; content: ""; width: 4px; height: 4px; margin: 0 3px 1px 0; background: var(--mark); }
 #hide { min-height: 20px; min-width: 18px; padding: 0 3px; line-height: 1; border-radius: 6px; }
@@ -63,6 +84,11 @@ h2 { margin: 0; font-size: 12px; }
 [data-skin="farm"] .day:is([data-state="complete"], [data-state="active"]) .channel { background: linear-gradient(90deg, transparent 34%, #c9b576 34% 66%, transparent 66%); }
 [data-skin="cafe"] .day[data-state="complete"] .mark { width: 14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 93%, 50% 100%, 25% 93%, 0 100%); }
 [data-skin="inn"] .day[data-state="complete"] .mark { width: 16px; clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%); }
+[data-skin="dota"] .day[data-state="complete"] .mark { width: 14px; clip-path: polygon(50% 0, 100% 8px, 100% 100%, 0 100%, 0 8px); }
+[data-skin="wukong"] .day[data-state="complete"] .mark { width: 12px; background: repeating-linear-gradient(to bottom, var(--mark) 0 4px, transparent 4px 6px); }
+[data-skin="space"] .day[data-state="complete"] .mark { width: 10px; background: repeating-linear-gradient(to bottom, var(--mark) 0 2px, transparent 2px 4px); }
+[data-skin="sunset"] .day[data-state="complete"] .mark { width: 14px; background: repeating-linear-gradient(to bottom, var(--mark) 0 3px, var(--line) 3px 5px, transparent 5px 7px); }
+[data-skin="osaka"] .day[data-state="complete"] .mark { width: 12px; background: repeating-linear-gradient(to bottom, var(--mark) 0 3px, transparent 3px 5px, var(--action) 5px 7px, transparent 7px 10px); }
 #average-line { position: absolute; inset-inline: 5px; top: calc(20px + var(--ratio, 0) * 54px); border-top: 1px dashed var(--line); pointer-events: none; }
 .legend { display: flex; gap: 6px; color: var(--soft); font-size: 9px; padding: 3px 0; }
 #average-label::before { content: ""; display: inline-block; width: 11px; border-top: 1px dashed var(--line); margin: 0 4px 3px 0; }
@@ -73,6 +99,10 @@ h2 { margin: 0; font-size: 12px; }
 input { padding: 3px 5px; }
 #records { margin: 6px 0; padding: 0; list-style: none; max-height: 116px; overflow-y: auto; }
 #records li { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 30px; font-size: 11px; border-bottom: 1px solid var(--rim); }
+.record-actions { display: flex; flex-shrink: 0; gap: 4px; }
+.record-actions button { padding-inline: 5px; }
+#delete-prompt { padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+#delete-message { margin: 0 0 6px; }
 #edit { display: grid; gap: 5px; }
 #edit fieldset { margin: 0; min-width: 0; padding: 3px 6px 6px; border: 1px solid var(--rim); border-radius: 6px; display: flex; gap: 8px; }
 #edit label { display: inline-flex; gap: 3px; align-items: center; }

@@ -25,6 +25,8 @@ pub fn run() {
             commands::end_punch,
             commands::save_punch,
             commands::day_records,
+            commands::recent_weeks,
+            commands::delete_punch,
             commands::set_skin,
             desktop::resize_panel,
             desktop::hide_widget,

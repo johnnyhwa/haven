@@ -7,6 +7,7 @@ const day = (state: Snapshot['today']['state'], completedSeconds = 0, runningSec
 const snapshot: Snapshot = {
   timezone: 'Asia/Shanghai',
   weekKey: '2026-11-30',
+  nextWeekStartMs: Date.now() + 60_000,
   todayWeekday: 2,
   skin: 'boat',
   today: day('active', 28_800, 7_200),

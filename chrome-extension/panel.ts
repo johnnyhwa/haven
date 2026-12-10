@@ -1,11 +1,12 @@
-import type { SkinId } from '../src/api'
-import { skinIds, skins } from '../src/skins/catalog'
+import { baseSkins } from '../src/skins/catalog'
 import { paint } from '../src/skins/scenes'
 import { availablePeriods, summarize, type AttendanceDay, type Period } from './stats'
 import styles from './panel.css?inline'
 
+type SkinId = keyof typeof baseSkins
+
 export function isSkinId(value: unknown): value is SkinId {
-  return typeof value === 'string' && Object.hasOwn(skins, value)
+  return typeof value === 'string' && Object.hasOwn(baseSkins, value)
 }
 
 export function createPanel(document: Document, today: () => string, saveSkin: (skin: SkinId) => void) {
@@ -116,10 +117,10 @@ export function createPanel(document: Document, today: () => string, saveSkin: (
     field('card').dataset.skin = skin
     paint(canvas, skin, 'rest')
   }
-  for (const id of skinIds) {
+  for (const [id, skin] of Object.entries(baseSkins)) {
     const option = document.createElement('option')
     option.value = id
-    option.textContent = skins[id].title
+    option.textContent = skin.title
     skinPicker.append(option)
   }
   skinPicker.addEventListener('change', () => {

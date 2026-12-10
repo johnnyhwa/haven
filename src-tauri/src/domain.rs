@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Punch {
     pub id: i64,
@@ -30,6 +30,7 @@ pub struct DaySummary {
 pub struct Snapshot {
     pub timezone: String,
     pub week_key: String,
+    pub next_week_start_ms: i64,
     pub today_weekday: u8,
     pub skin: String,
     pub today: DaySummary,
@@ -49,6 +50,24 @@ pub struct SavePunch {
     pub week_key: String,
     pub start_time: String,
     pub end_time: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeletePunch {
+    #[serde(flatten)]
+    pub punch: Punch,
+    pub weekday: u8,
+    pub timezone: String,
+    pub week_key: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryWeek {
+    pub week_key: String,
+    pub records: Vec<Punch>,
+    pub average_seconds: Option<f64>,
 }
 
 #[derive(Serialize)]
